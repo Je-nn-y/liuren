@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>小六壬 · 掌诀占卜</title>
+<style>
+  :root{
+    --bg-top:#5d49a0;
+    --bg-mid:#46357e;
+    --bg-low:#342556;
+    --bg-bot:#271b45;
+    --gold:#f0d488;
+    --gold-soft:#fbeec2;
+    --violet:#b98cff;
+    --cyan:#7df0d8;
+    --good:#4fe3a0;
+    --bad:#ff8a98;
+    --baddeep:#d4a3ff;
+    --ink:#f6f2ff;
+    --ink-dim:#cabfe8;
+    --glass:rgba(86,62,148,0.46);
+    --glass-line:rgba(196,160,255,0.5);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Songti SC","STSong","SimSun","Noto Serif SC",ui-serif,Georgia,serif;
+    font-size:16px;line-height:1.7;color:var(--ink);
+    background:
+      radial-gradient(125% 90% at 50% -10%, var(--bg-top) 0%, var(--bg-mid) 40%, var(--bg-low) 70%, var(--bg-bot) 100%);
+    min-height:100vh;overflow-x:hidden;position:relative;
+  }
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+  .rune-ring{
+    position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);
+    width:min(82vw,560px);height:min(82vw,560px);border-radius:50%;
+    z-index:0;pointer-events:none;opacity:.62;
+    background:conic-gradient(from 0deg, transparent 0deg, rgba(185,140,255,.6) 30deg, transparent 70deg, rgba(125,240,216,.5) 120deg, transparent 160deg, rgba(240,212,136,.55) 210deg, transparent 250deg, rgba(185,140,255,.55) 300deg, transparent 340deg);
+    -webkit-mask:radial-gradient(circle, transparent 0 60%, #000 61% 63%, transparent 64% 75%, #000 76% 78%, transparent 79%);
+            mask:radial-gradient(circle, transparent 0 60%, #000 61% 63%, transparent 64% 75%, #000 76% 78%, transparent 79%);
+    filter:blur(.4px) drop-shadow(0 0 14px rgba(185,140,255,.55));
+    animation:spin 70s linear infinite;
+  }
+  .rune-ring.r2{width:min(96vw,700px);height:min(96vw,700px);opacity:.4;animation-duration:110s;animation-direction:reverse;}
+  @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+  .aura{position:fixed;left:50%;top:28%;transform:translate(-50%,-50%);width:min(130vw,880px);height:min(130vw,880px);z-index:0;pointer-events:none;
+    background:radial-gradient(circle, rgba(185,140,255,.18), rgba(125,240,216,.07) 38%, transparent 70%);filter:blur(22px);}
+
+  .wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:34px 18px 80px;}
+
+  header{text-align:center;margin-bottom:24px;}
+  .title{
+    font-size:40px;letter-spacing:.34em;font-weight:700;margin:0 0 10px;
+    background:linear-gradient(110deg, var(--gold) 18%, #fff7e0 44%, var(--gold-soft) 54%, var(--gold) 82%);
+    background-size:220% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 26px rgba(240,212,136,.35);
+    animation:shine 7s linear infinite;
+  }
+  @keyframes shine{to{background-position:220% center;}}
+  header::after{content:"";display:block;width:130px;height:1px;margin:14px auto 0;
+    background:linear-gradient(90deg,transparent,rgba(240,212,136,.75),transparent);}
+  .subtitle{font-size:14px;letter-spacing:.32em;color:var(--ink-dim);margin:0;}
+
+  .card{
+    background:var(--glass);border:none;border-radius:20px;
+    padding:22px 20px;margin:18px 0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 10px 36px rgba(20,8,40,.4), inset 0 0 30px rgba(185,140,255,.12);
+  }
+  .card::before{content:"";display:block;width:64%;height:2px;margin:0 auto 16px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,rgba(240,212,136,.75),transparent);box-shadow:0 0 10px rgba(240,212,136,.35);}
+
+  label.field-label{display:block;font-size:15px;letter-spacing:.1em;color:var(--ink-dim);margin-bottom:10px;}
+  textarea{
+    width:100%;min-height:64px;resize:none;border-radius:14px;
+    background:rgba(30,18,58,.55);border:1px solid var(--glass-line);
+    color:var(--ink);padding:12px 14px;font-family:inherit;font-size:17px;line-height:1.6;outline:none;
+  }
+  textarea:focus{border-color:var(--violet);box-shadow:0 0 0 2px rgba(185,140,255,.25);}
+  textarea::placeholder{color:#9a8fc4;}
+
+  .slots{display:flex;gap:18px;justify-content:center;margin:14px 0 4px;}
+  .slot{
+    width:104px;height:104px;border-radius:24px;display:flex;align-items:center;justify-content:center;
+    border:1.5px solid rgba(240,212,136,.32);background:rgba(30,18,58,.35);transition:.28s;
+  }
+  .slot .num{font-size:38px;font-weight:700;color:rgba(202,191,232,.45);transition:.28s;line-height:1;}
+  .slot.filled{
+    border-color:rgba(185,140,255,.75);
+    background:radial-gradient(120% 120% at 50% 28%, rgba(185,140,255,.3), rgba(30,18,58,.5));
+    box-shadow:0 0 28px rgba(185,140,255,.4), inset 0 0 20px rgba(185,140,255,.2);
+  }
+  .slot.filled .num{color:var(--ink);text-shadow:none;transform:scale(1.08);}
+
+  .pad{display:grid;grid-template-columns:repeat(4,56px);gap:16px;justify-content:center;margin:16px auto 6px;}
+  .num{
+    font-weight:700;line-height:1;user-select:none;
+    transition:transform .12s, color .2s, text-shadow .2s;
+  }
+  .pad .num{
+    width:56px;height:56px;border-radius:14px;cursor:pointer;font-size:21px;font-weight:600;color:var(--ink);
+    background:rgba(150,110,220,.28);display:flex;align-items:center;justify-content:center;
+    transition:transform .12s, background .2s, box-shadow .2s, color .2s, text-shadow .2s;user-select:none;
+  }
+  .pad .num:hover{background:rgba(185,140,255,.42);color:var(--gold-soft);text-shadow:0 0 12px rgba(240,212,136,.6);box-shadow:0 0 16px rgba(240,212,136,.3);}
+  .pad .num:active{transform:scale(.92);background:rgba(240,212,136,.3);color:var(--gold-soft);text-shadow:0 0 16px rgba(240,212,136,.85);box-shadow:0 0 24px rgba(240,212,136,.55);}
+
+  .row-btns{display:flex;gap:14px;margin-top:18px;}
+  .btn{
+    flex:1;padding:14px;border-radius:14px;font-family:inherit;font-size:16px;letter-spacing:.12em;cursor:pointer;
+    border:1px solid var(--glass-line);color:var(--ink);background:rgba(40,24,76,.6);transition:.2s;
+  }
+  .btn:hover{border-color:var(--violet);color:var(--gold-soft);}
+  .btn.primary{background:linear-gradient(160deg,rgba(185,140,255,.9),rgba(125,240,216,.7));color:#1a0f33;font-weight:700;border:none;box-shadow:0 6px 24px rgba(185,140,255,.4);}
+  .btn.primary:hover{filter:brightness(1.08);}
+
+  #result{display:none;}
+  #result.show{display:block;animation:rise .55s ease both;}
+  @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98);}to{opacity:1;transform:none;}}
+
+  .q-echo{font-size:16px;color:var(--gold-soft);text-align:center;margin-bottom:16px;line-height:1.7;}
+  .q-echo .q{opacity:.7;color:var(--ink-dim);margin-right:6px;}
+
+  .main-card{
+    position:relative;text-align:center;border-radius:22px;padding:34px 20px 28px;margin:8px 0 16px;
+    border:none;
+    background:radial-gradient(120% 120% at 50% 0%, rgba(185,140,255,.22), rgba(30,18,58,.6));
+    box-shadow:inset 0 0 36px rgba(185,140,255,.18), 0 0 24px rgba(240,212,136,.12);
+  }
+  .main-card::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:64%;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,transparent,rgba(240,212,136,.85),transparent);box-shadow:0 0 12px rgba(240,212,136,.5);}
+  .god-emoji{font-size:54px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 0 18px rgba(240,212,136,.55));}
+  .ornament{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 16px;color:var(--gold-soft);opacity:.85;}
+  .ornament::before,.ornament::after{content:"";height:1px;width:64px;background:linear-gradient(90deg,transparent,rgba(240,212,136,.7));}
+  .ornament::after{background:linear-gradient(90deg,rgba(240,212,136,.7),transparent);}
+  .ornament .star{font-size:13px;letter-spacing:.2em;}
+  .god-name{font-size:42px;font-weight:700;letter-spacing:.2em;margin:10px 0 6px;color:var(--gold-soft);text-shadow:0 0 20px rgba(240,212,136,.35);}
+  .tags{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+  .tag-pill{font-size:13.5px;padding:5px 14px;border-radius:999px;border:1px solid var(--glass-line);color:var(--ink-dim);background:rgba(30,18,58,.55);}
+  .jx{font-weight:700;}
+  .jx.good{color:var(--good);border-color:rgba(79,227,160,.6);box-shadow:0 0 14px rgba(79,227,160,.3);}
+  .jx.bad{color:var(--bad);border-color:rgba(255,138,152,.6);box-shadow:0 0 14px rgba(255,138,152,.25);}
+
+  .read{border-top:1px solid var(--glass-line);margin-top:8px;padding-top:16px;}
+  .pingyu{font-size:18px;line-height:1.85;color:var(--ink);margin-bottom:14px;text-align:center;}
+  .verdict-title{font-size:15px;color:var(--gold-soft);letter-spacing:.08em;margin-bottom:8px;}
+  .verdict{font-size:17px;line-height:1.9;color:var(--ink);}
+  .verdict .loading{color:var(--ink-dim);font-style:italic;}
+
+  .disclaimer{font-size:12.5px;color:#9a8fc4;text-align:center;margin-top:18px;letter-spacing:.03em;line-height:1.7;}
+
+  footer{text-align:center;font-size:12px;color:#8a7fb0;margin-top:28px;letter-spacing:.12em;}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="rune-ring"></div>
+<div class="rune-ring r2"></div>
+<div class="aura"></div>
+
+<div class="wrap">
+  <header>
+    <h1 class="title">小六壬</h1>
+    <p class="subtitle">掌 诀 占 卜 · 心 诚 则 灵</p>
+  </header>
+
+  <div class="card">
+    <label class="field-label" for="question">你心里正想着什么事？（可留空）</label>
+    <textarea id="question" placeholder="例如：我现在出门合适吗？" maxlength="60"></textarea>
+
+    <div class="slots">
+      <div class="slot" id="slot0"><span class="num"></span></div>
+      <div class="slot" id="slot1"><span class="num"></span></div>
+      <div class="slot" id="slot2"><span class="num"></span></div>
+    </div>
+
+    <div class="pad" id="pad"></div>
+
+    <div class="row-btns">
+      <button class="btn" id="reset">重 选</button>
+    </div>
+  </div>
+
+  <div id="result">
+    <div class="card">
+      <div class="q-echo" id="qEcho"></div>
+
+      <div class="ornament"><span class="star">✦ ✧ ✦</span></div>
+
+      <div class="main-card">
+        <div class="god-emoji" id="godEmoji"></div>
+        <div class="god-name" id="godName"></div>
+        <div class="tags" id="godTags"></div>
+      </div>
+
+      <div class="read">
+        <div class="pingyu" id="pingyu"></div>
+        <div class="verdict-title" id="verdictTitle"></div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+
+      <p class="disclaimer">以上由小六壬掌诀推算，仅供娱乐参考，不可作为现实决策依据。</p>
+
+      <div class="row-btns">
+        <button class="btn primary" id="again">再 算 一 卦</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>诸葛马前课 · 民间掐指小六壬</footer>
+</div>
+
+<script>
+/* ===== 六宫基础数据 ===== */
+const GODS = [
+  {key:"大安", idx:1, wuxing:"木", shen:"青龙", jx:"大吉", jxType:"good", emoji:"🐉", pingyu:"诸事安稳，宜守不宜急。"},
+  {key:"留连", idx:2, wuxing:"水", shen:"玄武", jx:"凶",   jxType:"bad",  emoji:"🌀", pingyu:"事情容易拖延、纠缠反复。"},
+  {key:"速喜", idx:3, wuxing:"火", shen:"朱雀", jx:"大吉", jxType:"good", emoji:"✨", pingyu:"喜信将至，很快有结果。"},
+  {key:"赤口", idx:4, wuxing:"金", shen:"白虎", jx:"凶",   jxType:"bad",  emoji:"⚔️", pingyu:"主口舌是非、意外阻碍。"},
+  {key:"小吉", idx:5, wuxing:"木", shen:"六合", jx:"小吉", jxType:"good", emoji:"🍀", pingyu:"小事顺遂、有惊无险。"},
+  {key:"空亡", idx:6, wuxing:"土", shen:"勾陈", jx:"大凶", jxType:"bad",  emoji:"🌫️", pingyu:"谋划易落空、难有回响。"}
+];
+const ORDER = GODS.map(g=>g.key);
+const step = (s,n)=>(s+n-1)%6;
+
+/* ===== 结合「你问的事」的解析（掌诀 × 事项类型，12 类） ===== */
+const CAT_LABEL = {travel:"出行",career:"事业",money:"财运",love:"感情",health:"健康",lost:"失物",food:"饮食",study:"学习",social:"社交",shop:"购物",rest:"日常",game:"娱乐",wear:"穿搭",tidy:"整理",life:"琐事",general:"此事"};
+const VERDICTS = {
+  "大安":{
+    travel:"这趟出门稳当，路上少波折，按计划走就行。",
+    career:"工作稳步推进就好，别急着变招，守比冲更稳。",
+    money:"钱财宜守不宜冒，稳稳拿着比折腾更划算。",
+    love:"这段关系在慢慢扎根，别催，顺其自然地相处最稳。",
+    health:"身体无大碍，安心养着，别自己吓自己。",
+    lost:"东西没丢远，多半就在原地附近，回头找找就有。",
+    food:"这顿饭吃得安心，肠胃舒服，放心吃。",
+    study:"学习状态稳，按部就班来就有收获。",
+    social:"见面聊天都顺畅，气氛平和，放心去。",
+    shop:"想买的东西稳妥，看准了再下手不亏。",
+    rest:"休息放松正合适，安安稳稳养精神。",
+    game:"手感稳、发挥正常，按自己节奏打就好，别浪。",
+    wear:"今天这么穿就挺好，舒心顺眼，照镜子满意就直接出门，别纠结。",
+    tidy:"东西归置得稳当，该留的留、该删的删，按你的直觉来不会错。",
+    life:"这会儿身子舒坦，想上就上、该洗就洗，顺其自然最舒服。",
+    general:"此事安稳平顺，宜守不宜急，稳着来就成。"
+  },
+  "留连":{
+    travel:"出门容易拖沓、路上卡壳，能缓就缓；非要走就留足时间。",
+    career:"工作会反复拉扯、难一下落地，别催，等时机更顺。",
+    money:"钱财事容易拖泥带水，别急着掏钱，再观望一下。",
+    love:"对方还在犹豫或被事卡着，先别逼，等几天看。",
+    health:"小毛病拖着不好，早点处理，别讳医。",
+    lost:"东西被人或事挡住了，夹缝角落里，过一两天再找。",
+    food:"这顿饭拖一拖更好，别赶着吃，凉了或排队都闹心。",
+    study:"学习容易分心卡壳，换个环境或等状态好点再啃。",
+    social:"聚会可能放鸽子或拖延，约人先确认好时间。",
+    shop:"买东西容易比来比去拿不定，今天先加购物车。",
+    rest:"想歇却总被打断，找段不被打扰的时间再躺平。",
+    game:"今天状态拖沓、容易卡壳掉线，想上分先缓缓，或换个时段。",
+    wear:"在衣柜前试了又换拿不定，别磨叽，随手抓一套最省心，别比来比去。",
+    tidy:"整理会反反复复理不清，今天先别大扫除，从一处下手慢慢来。",
+    life:"蹲半天没动静、热水器还闹脾气，别急，慢悠悠来就好。",
+    general:"此事易拖延纠缠，别急着落地，放慢节奏更顺。"
+  },
+  "速喜":{
+    travel:"出门有喜信，路上顺畅还可能碰上好事，去就对了。",
+    career:"工作上有喜事、消息来得快，看准了马上动，别等。",
+    money:"求财顺利、进账快，该出手就出手，别错过窗口。",
+    love:"感情窗口开了，想表白想见面就趁现在，今天不动明天凉。",
+    health:"身体向好得快，好消息就在眼前。",
+    lost:"东西很快能找回，往高处亮处看，抬抬头就有。",
+    food:"这顿饭吃得痛快，说不定还有惊喜（朋友请客、味道惊艳）。",
+    study:"学习开窍快、效率高，趁现在猛攻最划算。",
+    social:"聚会热闹有喜，约的人爽快回应，去就完事。",
+    shop:"看中的东西很快到手或降价，下手别犹豫。",
+    rest:"马上就能痛快地玩/歇，别耽误，及时行乐。",
+    game:"手感火热、好运加持，趁现在猛冲上分最划算，别停。",
+    wear:"翻出一套刚好显气质，今天这身会被夸，穿上就走。",
+    tidy:"很快理出头绪，PPT里该删的果断删、该留的马上留，别拖。",
+    life:"一身轻松来得快，上完洗完神清气爽，别憋着。",
+    general:"喜信将至、很快有结果，趁热打铁别拖。"
+  },
+  "赤口":{
+    travel:"出门易遇口舌误会或小阻碍，能避就避；非走不可就少争辩、多忍让。",
+    career:"工作易起争执、合同口舌，签约谈判先缓，遇冲突退一步。",
+    money:"钱财上易因口角或冲动破财，别跟人争、别冲动花。",
+    love:"感情里易吵起来，话到嘴边先咽回去，赢嘴仗会后患。",
+    health:"留意肺、皮肤、肠道的小不适，少生气少上火。",
+    lost:"东西多半被人拿或带走了，往金属、车里找，问人别吵。",
+    food:"吃饭易噎着、烫着或闹肚子，慢点吃；外食挑干净的地方。",
+    study:"学习易跟人较劲或走神，今天宜独处安静地学。",
+    social:"聚会易起口角，话少点、别杠，免得扫兴。",
+    shop:"买东西易冲动或被坑，先别下单，过夜再决定。",
+    rest:"想歇却心烦气躁，先顺顺气再睡，别带着火气躺下。",
+    game:"易吵架喷人、网络或队友闹矛盾，少开麦、别跟人杠，免得破防。",
+    wear:"穿搭易闹心，别为了好看硬撑（比如大冷天硬穿睡裤出门），舒服得体先顾自己。",
+    tidy:"整理易越理越乱、为取舍跟人拌嘴，先自己拿主意，别四处问人。",
+    life:"容易闹肚子或不顺，留意肠胃，别硬扛，该去就去。",
+    general:"主口舌是非、意外阻碍，少争辩、谨慎行事最稳。"
+  },
+  "小吉":{
+    travel:"出门小事顺遂、有惊无险，放心去，路上好商量。",
+    career:"工作平稳落地、虽有小波折终能成，踏实做就好。",
+    money:"小有进账、慢慢来，别贪大，稳稳收着。",
+    love:"关系稳妥和合，日常相处舒服，顺其自然就成。",
+    health:"身体小恙渐好，养一养就过来。",
+    lost:"东西在地上、桌下、抽屉底，弯弯腰就能找着。",
+    food:"这顿饭吃得舒心，家常便饭最养胃。",
+    study:"学习小有进步，慢慢磨就有成效。",
+    social:"见面和和气气，聊得投机，放心约。",
+    shop:"买的东西小确幸，实惠好用，开心收下。",
+    rest:"安安静静歇会儿，回血刚刚好。",
+    game:"小有收获、娱乐愉快，佛系打就舒服，别太较劲。",
+    wear:"随便穿穿都顺眼，这身小舒服，安心出门。",
+    tidy:"一点点收拾就有成效，留与删都顺手，安心整理。",
+    life:"小事顺顺当当，上厕所洗漱都舒心，安心就好。",
+    general:"小事顺遂、有惊无险，虽慢终成，放心去做。"
+  },
+  "空亡":{
+    travel:"这趟出门易落空不顺，能改期就改，别硬着头皮走。",
+    career:"工作谋划易落空、白费力，今天宜收不宜出，换条路。",
+    money:"钱财事易打水漂，别投、别借、别冲动消费。",
+    love:"这段关系有点虚，别骗自己，不对劲就及时止损。",
+    health:"精力见底、身子发虚，今天别硬撑，好好歇着。",
+    lost:"东西多半不在跟前，别翻了，打电话或换地方找。",
+    food:"这顿饭今天吃得不顺，能缓就缓，或换个地方、换个时间吃。",
+    study:"学着学着容易白费劲，今天先放放，换个思路。",
+    social:"聚会容易放空、没人响应，今天不如各忙各的。",
+    shop:"买的东西容易踩雷或闲置，今天先别下单。",
+    rest:"越歇越空落落的，做点小事填充一下比干躺好。",
+    game:"今天容易掉线、被虐或白打，宜收不宜冲，换个娱乐方式。",
+    wear:"挑来挑去容易白搭，今天别纠结穿啥，怎么舒服怎么来。",
+    tidy:"整理半天容易白忙活，今天先别大动，想删的先放一边明天再说。",
+    life:"这会儿身子发虚没状态，别勉强，歇会儿再说。",
+    general:"谋划易落空、难有回响，今天宜收不宜出，换条路。"
+  }
+};
+
+function detectCategory(q){
+  if(!q) return "general";
+  const map=[
+    ["lost",   /丢|失|找|落|遗失|钥匙|手机|东西/],
+    ["health", /病|身体|健康|医|疼|痛|感冒|睡眠|医院|累|虚/],
+    ["food",   /吃|喝|饭|食|外卖|做饭|夜宵|奶茶|咖啡/],
+    ["study",  /考试|读书|作业|考研|上课|学习|背书|复习/],
+    ["shop",   /买|淘宝|逛街|下单|购物|囤|抢/],
+    ["social", /聚会|见人|见面|打电话|聊天|朋友|社交|微信|联系|约会|约饭|约人|约了|约吗|约我|约他|约她|约朋友/],
+    ["career", /工作|事业|上班|面试|生意|项目|合作|客户|升职|离职|创业|求职|辞职|换工作/],
+    ["money",  /钱|财|赚|投资|花|工资|收入|借|还|彩票|理财|股票|存款/],
+    ["love",   /感情|恋爱|喜欢|表白|分手|结婚|对象|男朋友|女朋友|复合|相亲|爱|他|她/],
+    ["travel", /出门|出行|出去|旅游|旅行|开车|坐车|航班|飞机|回来|路|外出/],
+    ["game",   /游戏|打游戏|开黑|上分|电竞|无畏契约|原神|王者|和平精英|英雄联盟|吃鸡|绝区零|steam|switch|主机|手游|网游|剧本杀|桌游|第五人格|蛋仔|蛋仔派对/],
+    ["wear",   /穿|睡裤|衣服|裤子|穿搭|穿衣|外套|鞋子|打扮|穿什么/],
+    ["tidy",   /整理|收拾|断舍离|清理|扫除|PPT|ppt|文件|文档|资料|删|保留|扔掉/],
+    ["life",   /拉屎|上厕所|如厕|洗澡|刷牙|洗头|洗漱/],
+    ["rest",   /睡觉|睡|休息|躺|放松|电影|运动|逛/]
+  ];
+  for(const [k,re] of map){ if(re.test(q)) return k; }
+  return "general";
+}
+
+/* ===== 状态 ===== */
+let picks = [];
+
+/* ===== 数字盘（允许重复） ===== */
+const pad = document.getElementById('pad');
+for(let i=1;i<=12;i++){
+  const b=document.createElement('div');
+  b.className='num';b.textContent=i;b.dataset.n=i;
+  b.addEventListener('click',()=>onPick(i));
+  pad.appendChild(b);
+}
+
+function onPick(n){
+  if(picks.length>=3) return;
+  picks.push(n);
+  const slot=document.getElementById('slot'+(picks.length-1));
+  slot.classList.add('filled');
+  slot.querySelector('.num').textContent=n;
+  if(picks.length>=3) setTimeout(reveal, 480);
+}
+
+/* ===== 推算 + 展示 ===== */
+function reveal(){
+  const a=picks[0], b=picks[1], c=picks[2];
+  const i1=step(0,a), i2=step(i1,b), i3=step(i2,c);
+  const g1=GODS[i1], g2=GODS[i2], g3=GODS[i3];
+  const q=document.getElementById('question').value.trim();
+  const cat=detectCategory(q);
+
+  document.getElementById('qEcho').innerHTML = q
+    ? '<span class="q">你问：</span>'+escapeHtml(q)
+    : '<span class="q">未提问</span> · 起卦问事';
+
+  document.getElementById('godEmoji').textContent=g3.emoji;
+  document.getElementById('godName').textContent=g3.key;
+  document.getElementById('godTags').innerHTML =
+    '<span class="tag-pill">五行 · '+g3.wuxing+'</span>'+
+    '<span class="tag-pill">'+g3.shen+'</span>'+
+    '<span class="tag-pill jx '+g3.jxType+'">'+g3.jx+'</span>';
+
+  document.getElementById('pingyu').textContent=g3.pingyu;
+
+  const lead = q
+    ? ('你问「'+q+'」，这一卦落在'+g3.key+'，'+g3.shen+'·'+g3.jx+'。')
+    : ('这一卦落在'+g3.key+'，'+g3.shen+'·'+g3.jx+'。');
+  const tmplText = lead + ' ' + VERDICTS[g3.key][cat];
+
+  document.getElementById('verdictTitle').textContent = '针对「'+CAT_LABEL[cat]+'」的解答';
+  document.getElementById('verdict').textContent = tmplText;
+
+  const r=document.getElementById('result');
+  r.classList.add('show');
+  r.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ===== 重置 ===== */
+function reset(){
+  picks=[];
+  document.querySelectorAll('.slot').forEach(s=>{s.classList.remove('filled');s.querySelector('.num').textContent='';});
+  document.getElementById('result').classList.remove('show');
+}
+document.getElementById('reset').addEventListener('click',reset);
+document.getElementById('again').addEventListener('click',()=>{
+  reset();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ===== 星空背景 ===== */
+(function(){
+  const cv=document.getElementById('stars'), ctx=cv.getContext('2d');
+  let w,h,stars;
+  function init(){
+    w=cv.width=window.innerWidth; h=cv.height=window.innerHeight;
+    const n=Math.min(170, Math.floor(w*h/9000));
+    stars=[];
+    for(let i=0;i<n;i++){
+      stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,
+        a:Math.random(),da:(Math.random()*0.02+0.004)*(Math.random()<.5?-1:1),
+        vy:Math.random()*0.12+0.02});
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(const s of stars){
+      s.a+=s.da; if(s.a>1)s.a=1,s.da*=-1; if(s.a<0.1)s.a=0.1,s.da*=-1;
+      s.y+=s.vy; if(s.y>h+2){s.y=-2;s.x=Math.random()*w;}
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(240,232,255,'+s.a.toFixed(3)+')';ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  init();draw();
+  window.addEventListener('resize',init);
+})();
+</script>
+</body>
+</html>
