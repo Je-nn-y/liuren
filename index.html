@@ -338,6 +338,31 @@ const VERDICTS = {
   }
 };
 
+/* ===== 是非题（能/不能）直给结论 ===== */
+const DECIDE = {
+  "大安":"能，稳稳去办",
+  "留连":"先别急，缓一缓",
+  "速喜":"能，趁现在就办",
+  "赤口":"先别，避一避风头",
+  "小吉":"能，小事无妨",
+  "空亡":"别，今天先收着"
+};
+
+/* ===== 每卦随一句暖心收尾，避免千篇一律 ===== */
+const GOD_CLOSE = {
+  "大安":["其实你心里早有答案了，只是想听人确认一句。","踏实去做，别自己吓自己。","稳一点，从不是错。"],
+  "留连":["慢下来不是退，是在蓄力。","别跟自己较劲，时机还没到。","再等等，反而更快。"],
+  "速喜":["好事已经在路上，你只管迈出去接住它。","今天这步，踏出去就对了。","喜气沾身，别犹豫误了窗口。"],
+  "赤口":["今天不争不抢，把气顺了比什么都强。","话到嘴边先咽一半，少一事是一事。","避一避风头，回头再看清。"],
+  "小吉":["别贪大，小小的好消息就够暖一天。","顺顺当当的，别自己加戏。","小确幸也是福气，收下就好。"],
+  "空亡":["今天宜收，不是放弃，是给明天腾地方。","空一空，反倒看清了真正要的。","先放一放，过阵子自有安排。"]
+};
+
+function detectDecision(q){
+  if(!q) return false;
+  return /要不要|该不该|能不能|应不应该|可不可以|行不行|值得|是否|是不是|买不买|吃不吃|去不去|做不做|穿不穿|留不留|删不删|还是[删留买吃去做穿睡洗玩]|吗[？?]?$/.test(q);
+}
+
 function detectCategory(q){
   if(!q) return "general";
   const map=[
@@ -406,9 +431,16 @@ function reveal(){
   const lead = q
     ? ('你问「'+q+'」，这一卦落在'+g3.key+'，'+g3.shen+'·'+g3.jx+'。')
     : ('这一卦落在'+g3.key+'，'+g3.shen+'·'+g3.jx+'。');
-  const tmplText = lead + ' ' + VERDICTS[g3.key][cat];
+  const isDecision = detectDecision(q);
+  const closer = GOD_CLOSE[g3.key][Math.floor(Math.random()*GOD_CLOSE[g3.key].length)];
+  let tmplText = lead + ' ' + VERDICTS[g3.key][cat] + closer;
+  if(isDecision){
+    tmplText = '【'+DECIDE[g3.key]+'】' + tmplText;
+  }
 
-  document.getElementById('verdictTitle').textContent = '针对「'+CAT_LABEL[cat]+'」的解答';
+  document.getElementById('verdictTitle').textContent = isDecision
+    ? ('「'+CAT_LABEL[cat]+'」· 能还是不能')
+    : ('针对「'+CAT_LABEL[cat]+'」的解答');
   document.getElementById('verdict').textContent = tmplText;
 
   const r=document.getElementById('result');
